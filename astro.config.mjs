@@ -47,6 +47,20 @@ export default defineConfig({
                 './src/styles/site.css',
             ],
             head: [
+                // The display face is the page title on every page. Without a
+                // preload, `font-display: swap` paints that title in Inter and
+                // swaps once the 26 KB font arrives — so the same page title can
+                // look different from one page load to the next.
+                {
+                    tag: 'link',
+                    attrs: {
+                        rel: 'preload',
+                        href: '/fonts/michroma.woff2',
+                        as: 'font',
+                        type: 'font/woff2',
+                        crossorigin: true,
+                    },
+                },
                 {
                     tag: 'link',
                     attrs: { rel: 'preconnect', href: 'https://fonts.googleapis.com' },

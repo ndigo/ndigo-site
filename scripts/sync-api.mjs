@@ -28,10 +28,52 @@ function walk(dir) {
     return out;
 }
 
+/**
+ * TypeDoc escapes the characters that would otherwise be Markdown syntax, so a
+ * generic heading arrives as `AnnotationKey\<T\>` and a constant as
+ * `DEFAULT\_ADVICE\_ORDER`. Those escapes are for a Markdown renderer that owns
+ * the heading; here the heading text becomes a frontmatter `title`, where a
+ * backslash is a literal character. Unescape it or every generic page title
+ * ships as `Class: RingBuffer\<T\>`.
+ */
+function unescapeHeading(text) {
+    return text.replace(/\\([<>*_|`[\]\\])/g, '$1');
+}
+
 function titleFor(filePath, content) {
     const m = content.match(/^#\s+(.+)$/m);
-    if (m) return m[1].trim().replace(/[*_`]/g, '');
+    if (m) return unescapeHeading(m[1].trim());
     return filePath.split('/').pop().replace(/\.md$/, '');
+}
+
+/**
+ * Removes TypeDoc's own H1 from a page body.
+ *
+ * The heading is already the page `title` in frontmatter, which Starlight
+ * renders as `h1#_top` in the display face. Leaving the Markdown heading in
+ * place renders the same text twice — once in Michroma, once in Inter — on
+ * every generated API page.
+ */
+function stripLeadingHeading(markdown) {
+    const m = markdown.match(/^#\s+(.+)$/m);
+    if (!m) return markdown;
+    return markdown
+        .replace(m[0], '')
+        .replace(/^\n+/, '')
+        .replace(/\n{3,}/g, '\n\n');
+}
+
+/**
+ * Returns the first `## Example` section of a generated page, heading included,
+ * or `null` when the page has none.
+ */
+function firstExampleSection(markdown) {
+    const start = markdown.search(/^## Example\b/m);
+    if (start === -1) return null;
+    const rest = markdown.slice(start);
+    const next = rest.slice(1).search(/^## /m);
+    const section = next === -1 ? rest : rest.slice(0, next + 1);
+    return section.trim();
 }
 
 function injectFrontmatter(content, title) {
@@ -124,6 +166,8 @@ for (const dir of packages) {
         }
         raw = rewriteLinks(raw, relDir);
         const title = titleFor(file, raw);
+        // The title now lives in frontmatter, so the body must not repeat it.
+        raw = stripLeadingHeading(raw);
         const base = destFile.split('/').pop();
         const lowerBase = base.toLowerCase().replace('readme.md', 'index.md');
         const finalDest = destFile.slice(0, -base.length) + lowerBase;
@@ -164,11 +208,17 @@ for (const dir of packages) {
         '',
         `[← API reference](/reference/api/)`,
         '',
-        `# ${manifest.name}`,
-        '',
+        // No body H1: the frontmatter title renders it (see stripLeadingHeading).
         manifest.description ? `${manifest.description}` : '',
         '',
     ];
+    // The package's cross-module example lives in `src/index.ts`. Surface it on
+    // the landing page so the entry point opens with a runnable flow instead of
+    // only a module list. `exports/index.md` is the link-rewritten copy, so the
+    // extracted links are already site routes.
+    const entryPage = join(destApi, 'exports', 'index.md');
+    const entryExample = existsSync(entryPage) ? firstExampleSection(readFileSync(entryPage, 'utf8')) : null;
+    if (entryExample) moduleLines.push(entryExample, '');
     if (modules.length > 0) {
         if (hasOwnExports) {
             moduleLines.push(
