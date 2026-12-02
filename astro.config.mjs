@@ -25,7 +25,7 @@ export default defineConfig({
         mermaid({ autoTheme: true }),
         starlight({
             title: 'Ndigo',
-            description: 'TypeScript framework for the web. One context, one dispatcher, one view model — shared by browser and Node.',
+            description: 'One TypeScript framework, both sides of the wire — one context, one dispatcher, one view model, shared by browser and Node.',
             favicon: '/favicon.svg',
             plugins: [starlightLinksValidator({
                 exclude: ({ file }) => file.includes('/reference/api/'),
