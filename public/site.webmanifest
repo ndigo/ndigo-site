@@ -1,7 +1,7 @@
 {
   "name": "Ndigo",
   "short_name": "Ndigo",
-  "description": "TypeScript framework for the web. One context, one dispatcher, one view model — shared by browser and Node.",
+  "description": "One TypeScript framework, both sides of the wire — one context, one dispatcher, one view model, shared by browser and Node.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0c0c1e",

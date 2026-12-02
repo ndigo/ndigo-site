@@ -5,7 +5,7 @@ export async function GET() {
     const lines: string[] = [];
     lines.push('# Ndigo');
     lines.push('');
-    lines.push('> TypeScript framework for the web. One context, one dispatcher, one view model — shared by browser and Node.');
+    lines.push('> One TypeScript framework, both sides of the wire — one context, one dispatcher, one view model, shared by browser and Node.');
     lines.push('');
     lines.push('## Docs');
     lines.push('');
