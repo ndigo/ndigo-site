@@ -66,6 +66,8 @@ function rewriteLinks(text) {
         [/\.\.\/\.\.\/BENCHMARKS\.md/g, 'https://github.com/ndigo/ndigo/blob/main/BENCHMARKS.md'],
         [/\.\.\/BENCHMARKS\.md/g, 'https://github.com/ndigo/ndigo/blob/main/BENCHMARKS.md'],
         [/\]\(BENCHMARKS\.md(#[^)]*)?\)/g, '](https://github.com/ndigo/ndigo/blob/main/BENCHMARKS.md$1)'],
+        // Subdirectory docs linked from the changelog; no site page exists for them.
+        [/\]\((?:\.\/)?benchmarks\/agent\/README\.md(#[^)]*)?\)/g, '](https://github.com/ndigo/ndigo/blob/main/benchmarks/agent/README.md$1)'],
         [/\.\/ARCHITECTURE\.md/g, '/concepts/architecture-overview/'],
         [/\.\/STYLE_GUIDE\.md/g, '/reference/contributing/style-guide/'],
         [/\.\/CONTRIBUTING\.md/g, '/reference/contributing/'],
