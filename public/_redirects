@@ -1,0 +1,26 @@
+# Permanent redirects for retired documentation URLs (ndigo#797 / AD-130).
+# Cloudflare Pages applies these before static assets, so they win over
+# Astro's meta-refresh redirect pages. Keep the Astro entries for local
+# preview, where this file is not evaluated.
+
+# The Style Guide moved from Concepts to Reference → Contributing.
+/concepts/style-guide/ /reference/contributing/style-guide/ 301
+/concepts/style-guide /reference/contributing/style-guide/ 301
+
+# The architecture pages were flattened out of /concepts/architecture/.
+/concepts/architecture/environment/ /concepts/environment/ 301
+/concepts/architecture/environment /concepts/environment/ 301
+/concepts/architecture/lifecycle-and-ownership/ /concepts/lifecycle-and-ownership/ 301
+/concepts/architecture/lifecycle-and-ownership /concepts/lifecycle-and-ownership/ 301
+/concepts/architecture/micro-frontends/ /concepts/micro-frontends/ 301
+/concepts/architecture/micro-frontends /concepts/micro-frontends/ 301
+/concepts/architecture/security/ /concepts/security/ 301
+/concepts/architecture/security /concepts/security/ 301
+/concepts/architecture/agent-first/ /concepts/agent-first/ 301
+/concepts/architecture/agent-first /concepts/agent-first/ 301
+
+# Contributor standards moved from Guides to Reference → Contributing.
+/guides/package-documentation/ /reference/contributing/package-documentation/ 301
+/guides/package-documentation /reference/contributing/package-documentation/ 301
+/guides/application-conventions/ /reference/contributing/application-conventions/ 301
+/guides/application-conventions /reference/contributing/application-conventions/ 301
