@@ -56,7 +56,7 @@ Hand-authored pages are `src/content/docs/index.mdx`, `get-started.mdx`,
 | Site file | Framework source |
 | :--- | :--- |
 | `concepts/architecture-overview.md` | `ARCHITECTURE.md` |
-| `concepts/style-guide.md` | `STYLE_GUIDE.md` |
+| `concepts/conventions-and-idioms.md` | `docs/architecture/conventions-and-idioms.md` |
 | `concepts/environment.md` | `docs/architecture/environment.md` |
 | `concepts/lifecycle-and-ownership.md` | `docs/architecture/lifecycle-and-ownership.md` |
 | `concepts/micro-frontends.md` | `docs/architecture/micro-frontends.md` |
