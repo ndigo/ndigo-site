@@ -44,6 +44,12 @@ export const CONCEPT_PAGES = [
         description: 'Hosted feature contexts, islands, and the boundaries between them.',
     },
     {
+        src: 'docs/architecture/capabilities.md',
+        dest: 'capabilities.md',
+        title: 'Application Capabilities',
+        description: 'The installable, verifiable capability catalog: what `ndigo add` wires and `ndigo verify` proves.',
+    },
+    {
         src: 'docs/architecture/security.md',
         dest: 'security.md',
         title: 'Security',
