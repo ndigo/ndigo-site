@@ -77,6 +77,8 @@ function rewriteLinks(text) {
         [/\]\((?:\.\/)?package-documentation\.md(#[^)]*)?\)/g, '](/reference/contributing/package-documentation/$1)'],
         [/\]\((?:\.\/)?application-conventions\.md(#[^)]*)?\)/g, '](/reference/contributing/application-conventions/$1)'],
         [/\.\/CHANGELOG\.md/g, '/reference/changelog/'],
+        // A guide's sibling README is the guides index (docs/guides/README.md).
+        [/\]\(README\.md(#[^)]*)?\)/g, '](/guides/$1)'],
         [/\.\/API\.md/g, 'https://github.com/ndigo/ndigo/blob/main/API.md'],
         [/\.\/README\.md/g, '/'],
         // Internal indexes: keep the path on GitHub for contributors reading
@@ -84,8 +86,8 @@ function rewriteLinks(text) {
         [/\.\/docs\/decisions\/README\.md/g, 'https://github.com/ndigo/ndigo/blob/main/docs/decisions/README.md'],
         [/docs\/decisions\/README\.md/g, 'https://github.com/ndigo/ndigo/blob/main/docs/decisions/README.md'],
         [/(?:\.\/)?docs\/guides\/README\.md/g, '/guides/'],
-        [/src\/oxlint\/README\.md/g, 'https://github.com/ndigo/ndigo/blob/main/src/oxlint/README.md'],
-        [/tools\/generators\/README\.md/g, 'https://github.com/ndigo/ndigo/blob/main/tools/generators/README.md'],
+        [/\]\((?:\.\.\/)*(?:\.\/)?src\/oxlint\/README\.md(#[^)]*)?\)/g, '](https://github.com/ndigo/ndigo/blob/main/src/oxlint/README.md$1)'],
+        [/\]\((?:\.\.\/)*(?:\.\/)?tools\/generators\/README\.md(#[^)]*)?\)/g, '](https://github.com/ndigo/ndigo/blob/main/tools/generators/README.md$1)'],
     ];
     for (const [re, to] of replacements) {
         text = text.replace(re, to);
@@ -101,6 +103,10 @@ function rewriteLinks(text) {
         if (!guideSlugs.has(slug)) return m;
         return `](/guides/${slug}/${hash || ''})`;
     });
+    // The package map is repo-only; its public equivalent is the generated
+    // packages inventory. Map it before the generic architecture flatten,
+    // which would otherwise point at an unpublished /concepts/package-map/.
+    text = text.replace(/\]\((?:\.\/)?(?:docs\/)?(?:\.\.\/)*architecture\/package-map\.md(#[^)]*)?\)/g, '](/reference/packages/$1)');
     // Architecture topics are flattened into concepts/.
     text = text.replace(/\]\((?:\.\.\/)*(?:\.\/)?(?:docs\/)?architecture\/([a-z0-9-]+)\.md(#[^)]*)?\)/g, (m, name, hash) => {
         return `](/concepts/${name}/${hash || ''})`;
@@ -128,13 +134,17 @@ function rewriteLinks(text) {
     text = text.replace(/\[[^\]]*\]\((?:\.\.\/)*(?:docs\/)?decisions\/[^)]*\.md(#[^)]*)?\)/g, 'a prior decision record');
     text = text.replace(/\bAD-\d+\b/g, 'a prior decision');
     text = text.replace(/\bSEC(?:-AUD\d+)?-\d+\b/g, 'a security finding');
+    // The consumer demo repo is private too; its public equivalent is the
+    // Examples page.
+    text = text.replace(/\]\((?:https?:\/\/)?github\.com\/ndigo\/ndigo-demo[^)]*\)/g, '](/examples/)');
     // Generic fallback: rewrite any remaining relative .md links to GitHub
     text = text.replace(/\]\((\.\.\/)+([^)]+\.md)(#[^)]*)?\)/g, (m, dots, path, hash) => {
         const h = hash || '';
         return `](https://github.com/ndigo/ndigo/blob/main/${path}${h})`;
     });
-    // Non-markdown repo assets (schemas, generated data) live on GitHub.
-    text = text.replace(/\]\((?:\.\.\/)+(packages|scripts|apps|agent-local)\/([^)\s]+)\)/g, (m, dir, path) => {
+    // Non-markdown repo assets (schemas, generated data, internal source
+    // files) live on GitHub.
+    text = text.replace(/\]\((?:\.\.\/)+(packages|scripts|apps|agent-local|src)\/([^)\s]+)\)/g, (m, dir, path) => {
         return `](https://github.com/ndigo/ndigo/blob/main/${dir}/${path})`;
     });
     return text;
