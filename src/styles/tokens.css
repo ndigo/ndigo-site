@@ -36,7 +36,7 @@
 
     /* Chrome carries the brand tint so the content canvas can stay neutral. */
     --site-color-bg-header: light-dark(#d3daf8, #0d1430);
-    --site-color-border-brand: light-dark(#8c9dce, rgb(108 124 255 / 0.22));
+    --site-color-border-brand: light-dark(#67759f, rgb(108 124 255 / 0.22));
 
     /* ---------- Text ---------- */
     --site-color-text: light-dark(#0f172a, #eef2ff);
