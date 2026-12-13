@@ -25,18 +25,18 @@
 
     /* ---------- Surfaces ---------- */
     --site-color-bg: light-dark(#fbfcff, #080b14);
-    --site-color-bg-sidebar: light-dark(#dfe4f4, #0b101b);
+    --site-color-bg-sidebar: light-dark(#f0f2fa, #0b101b);
     --site-color-surface: light-dark(#ffffff, #0e1422);
     --site-color-surface-raised: light-dark(#ffffff, #151d2f);
     --site-color-surface-overlay: light-dark(#ffffff, #1c2740);
-    --site-color-surface-sunken: light-dark(#dfe4f4, #0a0f1a);
-    --site-color-code-bg: light-dark(#f4f6fb, #070a12);
+    --site-color-surface-sunken: light-dark(#f0f2fa, #0a0f1a);
+    --site-color-code-bg: light-dark(#f4f6fb, #111a2e);
     --site-color-border: light-dark(#b5bdd4, rgb(174 190 230 / 0.14));
     --site-color-border-strong: light-dark(#67759f, rgb(174 190 230 / 0.24));
 
     /* Chrome carries the brand tint so the content canvas can stay neutral. */
-    --site-color-bg-header: light-dark(#dbe1fa, #0d1430);
-    --site-color-border-brand: light-dark(#d7ddf8, rgb(108 124 255 / 0.22));
+    --site-color-bg-header: light-dark(#d3daf8, #0d1430);
+    --site-color-border-brand: light-dark(#8c9dce, rgb(108 124 255 / 0.22));
 
     /* ---------- Text ---------- */
     --site-color-text: light-dark(#0f172a, #eef2ff);
