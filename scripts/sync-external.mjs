@@ -72,6 +72,16 @@ function replaceSection(markdown, heading, replacement) {
     return `${markdown.slice(0, start)}${replacement.trimEnd()}\n\n${markdown.slice(end)}`;
 }
 
+/** Removes one level-two section and its body. */
+function removeSection(markdown, heading) {
+    const start = markdown.indexOf(heading);
+    if (start === -1) return markdown;
+    const rest = markdown.slice(start + heading.length);
+    const next = rest.search(/^##\s/m);
+    const end = next === -1 ? markdown.length : start + heading.length + next;
+    return `${markdown.slice(0, start)}${markdown.slice(end)}`;
+}
+
 function injectFrontmatter(body, title, description) {
     return [
         '---',
@@ -146,6 +156,9 @@ function syncSkills() {
     if (readme === null) return;
 
     let body = stripFirstH1(stripLeadingLogo(readme));
+    // Maintainer-facing sections stay in the repository; the site covers usage.
+    body = removeSection(body, '## Working on a skill');
+    body = removeSection(body, '## Syncing into the monorepo');
     const table = [
         '## Skills',
         '',
