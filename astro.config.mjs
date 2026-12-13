@@ -6,6 +6,8 @@ import starlightLinksValidator from 'starlight-links-validator';
 import { CONCEPT_PAGES } from './scripts/concept-pages.mjs';
 import { GUIDE_GROUPS, CONTRIBUTING_DOCS } from './scripts/guide-groups.mjs';
 import { UI_SIDEBAR } from './src/data/ui-sidebar.mjs';
+import ndigoDark from './src/themes/ndigo-dark.json';
+import ndigoLight from './src/themes/ndigo-light.json';
 
 // https://astro.build/config
 export default defineConfig({
@@ -30,6 +32,9 @@ export default defineConfig({
             plugins: [starlightLinksValidator({
                 exclude: ({ file }) => file.includes('/reference/api/'),
             })],
+            expressiveCode: {
+                themes: [ndigoDark, ndigoLight],
+            },
             logo: {
                 src: './src/assets/ndigo.svg',
                 alt: 'Ndigo',

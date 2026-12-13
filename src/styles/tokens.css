@@ -25,17 +25,17 @@
 
     /* ---------- Surfaces ---------- */
     --site-color-bg: light-dark(#fbfcff, #080b14);
-    --site-color-bg-sidebar: light-dark(#f3f6fb, #0b101b);
+    --site-color-bg-sidebar: light-dark(#dfe4f4, #0b101b);
     --site-color-surface: light-dark(#ffffff, #0e1422);
     --site-color-surface-raised: light-dark(#ffffff, #151d2f);
     --site-color-surface-overlay: light-dark(#ffffff, #1c2740);
-    --site-color-surface-sunken: light-dark(#f3f6fb, #0a0f1a);
+    --site-color-surface-sunken: light-dark(#dfe4f4, #0a0f1a);
     --site-color-code-bg: light-dark(#f4f6fb, #070a12);
-    --site-color-border: light-dark(#e2e8f2, rgb(174 190 230 / 0.14));
-    --site-color-border-strong: light-dark(#cbd5e5, rgb(174 190 230 / 0.24));
+    --site-color-border: light-dark(#b5bdd4, rgb(174 190 230 / 0.14));
+    --site-color-border-strong: light-dark(#67759f, rgb(174 190 230 / 0.24));
 
     /* Chrome carries the brand tint so the content canvas can stay neutral. */
-    --site-color-bg-header: light-dark(#eef2ff, #0d1430);
+    --site-color-bg-header: light-dark(#dbe1fa, #0d1430);
     --site-color-border-brand: light-dark(#d7ddf8, rgb(108 124 255 / 0.22));
 
     /* ---------- Text ---------- */
@@ -51,17 +51,17 @@
     --site-color-accent-soft: light-dark(rgb(63 79 216 / 0.09), rgb(79 99 245 / 0.14));
     --site-color-on-accent: #ffffff;
 
-    --site-color-link: light-dark(#0f766e, #2dd4bf);
-    --site-color-link-hover: light-dark(#0d9488, #5eead4);
+    --site-color-link: light-dark(#115e59, #2dd4bf);
+    --site-color-link-hover: light-dark(#0d6b64, #5eead4);
     --site-color-link-soft: light-dark(rgb(15 118 110 / 0.08), rgb(45 212 191 / 0.12));
     --site-color-focus: light-dark(#0f766e, #2dd4bf);
     --site-color-selection: light-dark(rgb(15 118 110 / 0.16), rgb(45 212 191 / 0.22));
 
     /* ---------- Status ---------- */
-    --site-color-success: light-dark(#059669, #6ee7b7);
+    --site-color-success: light-dark(#036b4c, #6ee7b7);
     --site-color-warning: light-dark(#b45309, #fcd34d);
-    --site-color-danger: light-dark(#e11d48, #fda4af);
-    --site-color-info: light-dark(#0284c7, #7dd3fc);
+    --site-color-danger: light-dark(#be123c, #fda4af);
+    --site-color-info: light-dark(#0369a1, #7dd3fc);
     --site-color-tip: light-dark(#7e22ce, #d8b4fe);
 
     /* Warm editorial accent (guide eyebrows only in Phase 1). */
