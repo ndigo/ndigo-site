@@ -15,8 +15,22 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const REPO = process.env.NDIGO_REPO || join(ROOT, '..', 'ndigo');
-const PACKAGES = join(REPO, 'packages');
+// The design system lives in its own project (ndigo-ui, AD-131). Its API pages
+// are read from that checkout when present, else from the framework checkout.
+const UI_REPO = process.env.NDIGO_UI_REPO || join(ROOT, '..', 'ndigo-ui');
+const PACKAGE_ROOTS = [
+    join(REPO, 'packages'),
+    ...(existsSync(join(UI_REPO, 'packages', 'ndigo-ui')) ? [join(UI_REPO, 'packages')] : []),
+];
 const DEST = join(ROOT, 'src', 'content', 'docs', 'reference', 'api');
+
+/** Resolves a package directory in the first root that has it. */
+function packageDir(name) {
+    for (const root of PACKAGE_ROOTS) {
+        if (existsSync(join(root, name))) return join(root, name);
+    }
+    return join(PACKAGE_ROOTS[0], name);
+}
 
 function walk(dir) {
     const out = [];
@@ -86,7 +100,7 @@ rmSync(DEST, { recursive: true, force: true });
 mkdirSync(DEST, { recursive: true });
 
 // If no API docs have been generated yet, generate them (requires a framework build).
-const hasApi = readdirSync(PACKAGES).some((dir) => existsSync(join(PACKAGES, dir, 'api')));
+const hasApi = PACKAGE_ROOTS.some((root) => readdirSync(root).some((dir) => existsSync(join(root, dir, 'api'))));
 if (!hasApi) {
     console.log('  no API docs found — running pnpm doc:api in framework repo...');
     const { spawnSync } = await import('node:child_process');
@@ -97,16 +111,16 @@ if (!hasApi) {
     }
 }
 
-const packages = readdirSync(PACKAGES)
-    .filter((dir) => existsSync(join(PACKAGES, dir, 'api')))
+const packages = [...new Set(PACKAGE_ROOTS.flatMap((root) => readdirSync(root)))]
+    .filter((dir) => existsSync(join(packageDir(dir), 'api')))
     .sort();
 
 for (const dir of packages) {
-    const srcApi = join(PACKAGES, dir, 'api');
+    const srcApi = join(packageDir(dir), 'api');
     const destApi = join(DEST, dir);
     mkdirSync(destApi, { recursive: true });
 
-    const manifest = JSON.parse(readFileSync(join(PACKAGES, dir, 'package.json'), 'utf8'));
+    const manifest = JSON.parse(readFileSync(join(packageDir(dir), 'package.json'), 'utf8'));
 
     /**
      * Rewrites TypeDoc's relative `.md` links to root-relative site routes.
@@ -277,7 +291,7 @@ for (const layer of LAYERS) {
     if (layerDirs.length === 0) continue;
     indexLines.push(`## ${layer.name}`, '');
     for (const dir of layerDirs) {
-        const manifest = JSON.parse(readFileSync(join(PACKAGES, dir, 'package.json'), 'utf8'));
+        const manifest = JSON.parse(readFileSync(join(packageDir(dir), 'package.json'), 'utf8'));
         indexLines.push(`- [${manifest.name}](/reference/api/${dir}/) — ${manifest.description ?? ''}`);
     }
     indexLines.push('');
@@ -288,7 +302,7 @@ const unlisted = packages.filter((dir) => !listed.has(dir));
 if (unlisted.length) {
     indexLines.push('## Other', '');
     for (const dir of unlisted) {
-        const manifest = JSON.parse(readFileSync(join(PACKAGES, dir, 'package.json'), 'utf8'));
+        const manifest = JSON.parse(readFileSync(join(packageDir(dir), 'package.json'), 'utf8'));
         indexLines.push(`- [${manifest.name}](/reference/api/${dir}/) — ${manifest.description ?? ''}`);
     }
     indexLines.push('');
