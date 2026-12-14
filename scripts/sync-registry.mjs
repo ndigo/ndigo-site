@@ -20,6 +20,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { renderPreReleaseAlert } from '../src/components/pre-release-alert.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const REPO = process.env.NDIGO_REPO || join(ROOT, '..', 'ndigo');
@@ -199,6 +200,11 @@ function renderIndex() {
         '',
         'Ndigo UI is a copy-in design system: install an item, own the source, and style it with the',
         '`--nd-*` tokens. There is no runtime dependency, no React, and no Tailwind.',
+        '',
+        renderPreReleaseAlert({
+            description:
+                'Ndigo UI is in pre-release (0.0.x): registry items, tokens, and themes may change between releases. Installed copy-in source is yours; review each item before updating.',
+        }),
         '',
         `The registry has ${total} items: ${counts}. Most primitives depend on the theme; behaviour`,
         'primitives also depend on the element foundation. The CLI installs registry dependencies for you.',
