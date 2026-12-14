@@ -1,7 +1,9 @@
 # build output
 dist/
-# generated UI sidebar (npm run sync:registry)
+# generated catalogue sidebars (npm run sync)
 src/data/ui-sidebar.mjs
+src/data/skills-sidebar.mjs
+src/data/capabilities-sidebar.mjs
 # generated types
 .astro/
 
@@ -9,7 +11,8 @@ src/data/ui-sidebar.mjs
 src/content/docs/examples.mdx
 src/content/docs/reference/packages.mdx
 src/content/docs/reference/scaffolding.md
-src/content/docs/reference/skills.md
+src/content/docs/skills/*.md
+src/content/docs/capabilities/*.md
 src/content/docs/guides/*.md
 src/content/docs/concepts/*.md
 src/content/docs/concepts/architecture/*.md

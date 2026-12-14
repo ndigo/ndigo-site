@@ -14,6 +14,7 @@ site-specific traps.
 npm ci                  # after package-lock.json changes
 npm run sync            # pull docs, UI registry, and standalone READMEs
 npm run sync:external   # only ../create-ndigo-app + ../ndigo-skills
+npm run sync:capabilities  # only the capability manifests
 npm run check:concepts  # guard generated Concepts content
 npm run build           # sync + check + astro build
 npm run preview         # Astro 7 preview daemon
@@ -42,7 +43,9 @@ NDIGO_SKILLS_REPO=/path/to/ndigo-skills npm run sync:external
 - `src/content/docs/concepts/*.md`
 - `src/content/docs/reference/changelog.md` and `contributing.md`
 - `src/content/docs/reference/packages.mdx`
-- `src/content/docs/reference/scaffolding.md` and `skills.md`
+- `src/content/docs/reference/scaffolding.md`
+- `src/content/docs/skills/*.md`
+- `src/content/docs/capabilities/*.md`
 - `src/content/docs/examples.mdx`
 - `src/content/docs/ui/index.md` and `src/content/docs/ui/<item>.md`
 - `public/r/`
@@ -66,7 +69,8 @@ Hand-authored pages are `src/content/docs/index.mdx`, `get-started.mdx`,
 | `reference/contributing.md` | `CONTRIBUTING.md` |
 | `reference/packages.mdx` | `packages/*/package.json` + standalone repo manifests |
 | `reference/scaffolding.md` | `../create-ndigo-app/README.md` |
-| `reference/skills.md` | `../ndigo-skills/README.md` + `*/SKILL.md` |
+| `skills/index.md` and `skills/<id>.md` | `../ndigo-skills/README.md` + `*/SKILL.md` |
+| `capabilities/index.md` and `capabilities/<id>.md` | `packages/ndigo-cli/assets/capabilities/*/capability.json` |
 | `examples.mdx` | `apps/*/README.md` |
 | `ui/*.md`, `public/r/` | `packages/ndigo-ui/registry.json` |
 

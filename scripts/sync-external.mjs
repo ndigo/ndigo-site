@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Syncs the standalone repositories into Reference pages.
+ * Syncs the standalone repositories into Reference and Skills pages.
  *
  * Usage: npm run sync:external  (or: node scripts/sync-external.mjs)
  * Override sources:
@@ -9,19 +9,30 @@
  *
  * Writes (gitignored):
  *   src/content/docs/reference/scaffolding.md  <- create-ndigo-app/README.md
- *   src/content/docs/reference/skills.md       <- ndigo-skills/README.md + <id>/SKILL.md
+ *   src/content/docs/skills/index.md           <- ndigo-skills/README.md
+ *   src/content/docs/skills/<id>.md            <- <id>/SKILL.md
+ *   src/data/skills-sidebar.mjs
  *
  * Both repositories are canonical. This script only normalizes their README
  * content for the site; it fails when a checkout is missing so the sidebar
  * never links to a page that was not generated.
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+    capabilityTitle,
+    injectFrontmatter,
+    readCapabilities,
+    readSkills,
+    skillCapabilityIds,
+} from './catalogue-data.mjs';
 import { CREATE_NDIGO_APP, NDIGO_SKILLS } from './external-repos.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const DEST = join(ROOT, 'src', 'content', 'docs', 'reference');
+const DOCS_SKILLS = join(ROOT, 'src', 'content', 'docs', 'skills');
+const DATA = join(ROOT, 'src', 'data');
 
 let failed = false;
 
@@ -82,42 +93,46 @@ function removeSection(markdown, heading) {
     return `${markdown.slice(0, start)}${markdown.slice(end)}`;
 }
 
-function injectFrontmatter(body, title, description) {
-    return [
+/** The first level-one heading, used as the page title. */
+function firstH1(text) {
+    const match = /^#\s+(.+)$/m.exec(text);
+    return match ? match[1].trim() : null;
+}
+
+/** Renders one skill page from its SKILL.md, with cross-links to capabilities. */
+function skillPage(skill, capabilities) {
+    const title = firstH1(skill.body) ?? skill.id;
+    const body = skill.body.replace(/^\s*#\s+[^\n]*\n+/, '').trimStart();
+    const meta = [`**Skill** \`${skill.id}\``];
+    if (skill.meta.compatibility) meta.push(`Compatibility \`${skill.meta.compatibility}\``);
+    if (skill.meta.package) meta.push(`Ships with \`${skill.meta.package}\``);
+
+    const related = skillCapabilityIds(skill, capabilities);
+    const lines = [
         '---',
         `title: ${JSON.stringify(title)}`,
-        `description: ${JSON.stringify(description)}`,
+        `description: ${JSON.stringify(skill.meta.description || '')}`,
         '---',
         '',
-        body.trim(),
+        meta.join(' · '),
         '',
-    ].join('\n');
-}
-
-function parseFrontmatter(text) {
-    const match = /^---\n([\s\S]*?)\n---\n/.exec(text);
-    if (!match) return {};
-    const data = {};
-    for (const line of match[1].split('\n')) {
-        const field = /^([A-Za-z-]+):\s*(.*)$/.exec(line);
-        if (!field) continue;
-        data[field[1]] = field[2].replace(/^["']|["']$/g, '').trim();
+        body.trimEnd(),
+    ];
+    if (related.length > 0) {
+        lines.push(
+            '',
+            '## Related capabilities',
+            '',
+            ...related.map((id) => `- [${capabilityTitle(id)}](/capabilities/${id}/)`)
+        );
     }
-    return data;
-}
-
-function skillRows() {
-    return readdirSync(NDIGO_SKILLS.dir, { withFileTypes: true })
-        .filter((entry) => entry.isDirectory() && existsSync(join(NDIGO_SKILLS.dir, entry.name, 'SKILL.md')))
-        .map((entry) => entry.name)
-        .sort()
-        .map((id) => {
-            const text = readFileSync(join(NDIGO_SKILLS.dir, id, 'SKILL.md'), 'utf8');
-            const meta = parseFrontmatter(text);
-            const description = (meta.description || '').replace(/\|/g, '\\|');
-            const pkg = meta.package ? `\`${meta.package}\`` : '—';
-            return `| [\`${id}\`](${NDIGO_SKILLS.repo}/blob/main/${id}/SKILL.md) | ${description} | ${pkg} |`;
-        });
+    lines.push(
+        '',
+        '## Source',
+        '',
+        `This page is generated from [\`${skill.id}/SKILL.md\`](${NDIGO_SKILLS.repo}/blob/main/${skill.id}/SKILL.md).`
+    );
+    return lines.join('\n') + '\n';
 }
 
 function syncScaffolding() {
@@ -155,6 +170,9 @@ function syncSkills() {
     const readme = readRepoFile(NDIGO_SKILLS, 'README.md');
     if (readme === null) return;
 
+    const skills = readSkills();
+    const capabilities = readCapabilities();
+
     let body = stripFirstH1(stripLeadingLogo(readme));
     // Maintainer-facing sections stay in the repository; the site covers usage.
     body = removeSection(body, '## Working on a skill');
@@ -166,7 +184,11 @@ function syncSkills() {
         '',
         '| Skill | What it does | Ships with |',
         '| :--- | :--- | :--- |',
-        ...skillRows(),
+        ...skills.map((skill) => {
+            const description = (skill.meta.description || '').replace(/\|/g, '\\|');
+            const pkg = skill.meta.package ? `\`${skill.meta.package}\`` : '—';
+            return `| [\`${skill.id}\`](/skills/${skill.id}/) | ${description} | ${pkg} |`;
+        }),
     ].join('\n');
     body = replaceSection(body, '## Skills', table);
     body = rewriteLinks(body, NDIGO_SKILLS);
@@ -182,8 +204,31 @@ function syncSkills() {
         '',
     ].join('\n');
 
-    writeFileSync(join(DEST, 'skills.md'), injectFrontmatter(body, 'Agent Skills', NDIGO_SKILLS.description), 'utf8');
-    console.log('  synced agent skills');
+    rmSync(DOCS_SKILLS, { recursive: true, force: true });
+    mkdirSync(DOCS_SKILLS, { recursive: true });
+    writeFileSync(join(DOCS_SKILLS, 'index.md'), injectFrontmatter(body, 'Agent Skills', NDIGO_SKILLS.description), 'utf8');
+    for (const skill of skills) {
+        writeFileSync(join(DOCS_SKILLS, `${skill.id}.md`), skillPage(skill, capabilities), 'utf8');
+    }
+
+    // The single Reference page is retired; remove a stale copy from old syncs.
+    rmSync(join(DEST, 'skills.md'), { force: true });
+
+    const sidebar = [
+        '// Generated by sync-external.mjs — do not edit by hand.',
+        `export const SKILLS_SIDEBAR = ${JSON.stringify(
+            [
+                { label: 'Overview', slug: 'skills' },
+                ...skills.map((skill) => ({ label: skill.id, slug: `skills/${skill.id}` })),
+            ],
+            null,
+            4
+        )};`,
+        '',
+    ].join('\n');
+    mkdirSync(DATA, { recursive: true });
+    writeFileSync(join(DATA, 'skills-sidebar.mjs'), sidebar, 'utf8');
+    console.log(`  synced agent skills (${skills.length} skills)`);
 }
 
 mkdirSync(DEST, { recursive: true });
@@ -195,4 +240,4 @@ if (failed) {
     process.exit(1);
 }
 
-console.log('Synced standalone repositories into Reference pages');
+console.log('Synced standalone repositories into site pages');
