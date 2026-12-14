@@ -24,6 +24,12 @@ import { renderPreReleaseAlert } from '../src/components/pre-release-alert.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const REPO = process.env.NDIGO_REPO || join(ROOT, '..', 'ndigo');
+// The design system lives in its own project (ndigo-ui, AD-131); fall back to
+// the framework checkout while it still carries the package.
+const UI_REPO = process.env.NDIGO_UI_REPO || join(ROOT, '..', 'ndigo-ui');
+const UI_ROOT = existsSync(join(UI_REPO, 'packages', 'ndigo-ui'))
+    ? join(UI_REPO, 'packages', 'ndigo-ui')
+    : join(REPO, 'packages', 'ndigo-ui');
 const DOCS = join(ROOT, 'src', 'content', 'docs');
 
 function ensureDir(p) { mkdirSync(p, { recursive: true }); }
@@ -264,11 +270,10 @@ function syncContributing() {
 
 function syncTokens() {
     const pairs = [
-        ['packages/ndigo-ui/tokens/ndigo-tokens.css', join(ROOT, 'src', 'styles', 'ndigo-tokens.css')],
-        ['packages/ndigo-ui/theme/base.css', join(ROOT, 'src', 'styles', 'ndigo-base.css')],
+        [join(UI_ROOT, 'tokens', 'ndigo-tokens.css'), join(ROOT, 'src', 'styles', 'ndigo-tokens.css')],
+        [join(UI_ROOT, 'theme', 'base.css'), join(ROOT, 'src', 'styles', 'ndigo-base.css')],
     ];
-    for (const [relSrc, dest] of pairs) {
-        const src = join(REPO, relSrc);
+    for (const [src, dest] of pairs) {
         try {
             if (statSync(src).isFile()) {
                 ensureDir(join(dest, '..'));

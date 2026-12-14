@@ -3,7 +3,8 @@
  * Syncs the ndigo-ui registry into the public shadcn channel and the /ui catalogue.
  *
  * Usage: npm run sync:registry  (or: node scripts/sync-registry.mjs)
- * Override source repo: NDIGO_REPO=/path/to/ndigo npm run sync:registry
+ * Override source repos: NDIGO_UI_REPO=/path/to/ndigo-ui (design system)
+ *                        NDIGO_REPO=/path/to/ndigo (framework fallback)
  *
  * Writes:
  *   public/r/registry.json          canonical registry index
@@ -19,10 +20,17 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { renderPreReleaseAlert } from '../src/components/pre-release-alert.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const REPO = process.env.NDIGO_REPO || join(ROOT, '..', 'ndigo');
-const UI_ROOT = join(REPO, 'packages', 'ndigo-ui');
+// The design system lives in its own project (ndigo-ui, AD-131). Until the
+// framework checkout stops carrying it, fall back to ../ndigo when no
+// separate ndigo-ui checkout exists.
+const UI_REPO = process.env.NDIGO_UI_REPO || join(ROOT, '..', 'ndigo-ui');
+const UI_ROOT = existsSync(join(UI_REPO, 'packages', 'ndigo-ui'))
+    ? join(UI_REPO, 'packages', 'ndigo-ui')
+    : join(REPO, 'packages', 'ndigo-ui');
 const REGISTRY_PATH = join(UI_ROOT, 'registry.json');
 const PUBLIC_R = join(ROOT, 'public', 'r');
 const DOCS_UI = join(ROOT, 'src', 'content', 'docs', 'ui');
@@ -48,7 +56,7 @@ const GROUPS = [
 
 if (!existsSync(REGISTRY_PATH)) {
     console.error(`Registry not found at ${REGISTRY_PATH}.`);
-    console.error('Set NDIGO_REPO to the ndigo checkout and run the sync again.');
+    console.error('Set NDIGO_UI_REPO to the ndigo-ui checkout (or NDIGO_REPO to a framework checkout that still ships the registry) and run the sync again.');
     process.exit(1);
 }
 
@@ -142,7 +150,7 @@ const componentsCss = items
 writeFileSync(join(ROOT, 'src', 'styles', 'ndigo-components.css'), componentsCss, 'utf8');
 console.log(`  built ${items.length} registry items -> public/r`);
 console.log(`  generated ${ordered.length + 1} catalogue pages -> src/content/docs/ui`);
-console.log(`Synced the ndigo-ui registry from ${REPO}`);
+console.log(`Synced the ndigo-ui registry from ${UI_ROOT}`);
 
 /** Builds the `shadcn build` payload for one registry item. */
 function buildItem(item) {
@@ -192,6 +200,11 @@ function renderIndex() {
         '',
         'Ndigo UI is a copy-in design system: install an item, own the source, and style it with the',
         '`--nd-*` tokens. There is no runtime dependency, no React, and no Tailwind.',
+        '',
+        renderPreReleaseAlert({
+            description:
+                'Ndigo UI is in pre-release (0.0.x): registry items, tokens, and themes may change between releases. Installed copy-in source is yours; review each item before updating.',
+        }),
         '',
         `The registry has ${total} items: ${counts}. Most primitives depend on the theme; behaviour`,
         'primitives also depend on the element foundation. The CLI installs registry dependencies for you.',

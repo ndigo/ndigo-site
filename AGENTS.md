@@ -28,6 +28,14 @@ NDIGO_REPO=/home/jeff/Workspace/ndigo-<issue>-<slug> npm run sync
 NDIGO_REPO=/home/jeff/Workspace/ndigo-<issue>-<slug> npm run build
 ```
 
+The design-system sources (UI registry, tokens, `@ndigo/ui` API) come from
+`../ndigo-ui` by default; point `NDIGO_UI_REPO` at another checkout when
+testing a design-system change:
+
+```bash
+NDIGO_UI_REPO=/home/jeff/Workspace/ndigo-ui-<issue>-<slug> npm run sync:registry
+```
+
 The standalone sources default to sibling checkouts. Override them the same way:
 
 ```bash
@@ -72,7 +80,7 @@ Hand-authored pages are `src/content/docs/index.mdx`, `get-started.mdx`,
 | `skills/index.md` and `skills/<id>.md` | `../ndigo-skills/README.md` + `*/SKILL.md` |
 | `capabilities/index.md` and `capabilities/<id>.md` | `packages/ndigo-cli/assets/capabilities/*/capability.json` |
 | `examples.mdx` | `apps/*/README.md` |
-| `ui/*.md`, `public/r/` | `packages/ndigo-ui/registry.json` |
+| `ui/*.md`, `public/r/` | `../ndigo-ui/packages/ndigo-ui/registry.json` (design-system project; falls back to the framework checkout while it still ships the registry) |
 
 Concepts is a flat section. Its page list, titles, and descriptions live in
 `scripts/concept-pages.mjs` (`CONCEPT_PAGES`), shared by the content sync and
@@ -101,14 +109,14 @@ missing from the groups, or a group entry has no page.
 ## Deployment
 
 - GitHub Actions (`.github/workflows/deploy.yml`) checks out `ndigo-site`,
-  `ndigo`, `create-ndigo-app`, and `ndigo-skills`, builds, runs
+  `ndigo`, `ndigo-ui`, `create-ndigo-app`, and `ndigo-skills`, builds, runs
   `check:concepts`, and uploads `dist` with `wrangler pages deploy`.
 - The Cloudflare Pages project is **`ndigo-site`**, Direct Upload. Do not
   enable Cloudflare's Git integration: its build only clones `ndigo-site`, so
   `sync-content` and `sync-external` fail on the missing sibling checkouts.
 - The standalone repos are public and need no token; `NDIGO_REPO_TOKEN` is for
-  the framework repo. Paths are passed through `NDIGO_REPO`,
-  `CREATE_NDIGO_APP_REPO`, and `NDIGO_SKILLS_REPO`.
+  the framework repo and `ndigo-ui`. Paths are passed through `NDIGO_REPO`,
+  `NDIGO_UI_REPO`, `CREATE_NDIGO_APP_REPO`, and `NDIGO_SKILLS_REPO`.
 - Required repo secrets: `NDIGO_REPO_TOKEN`, `CLOUDFLARE_API_TOKEN`,
   `CLOUDFLARE_ACCOUNT_ID`.
 - `wrangler.toml` is Pages-only (`pages_build_output_dir`). Switching to a
