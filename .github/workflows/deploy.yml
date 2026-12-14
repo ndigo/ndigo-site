@@ -22,23 +22,20 @@ jobs:
       - name: Checkout site
         uses: actions/checkout@v4
 
-      # The framework repo is private, so the default GITHUB_TOKEN cannot read
-      # it. Provide a PAT with read access via the NDIGO_REPO_TOKEN secret.
-      - name: Checkout framework (source of truth for docs + registry)
+      # Both source repositories are public, so the default token can read them.
+      - name: Checkout framework (source of truth for docs)
         uses: actions/checkout@v4
         with:
           repository: ndigo/ndigo
           path: ndigo
-          token: ${{ secrets.NDIGO_REPO_TOKEN }}
 
-      # The design system is its own private repository; the sync scripts read
-      # the UI registry, tokens, and API reference from it (NDIGO_UI_REPO).
+      # The design system owns the UI registry, tokens, and API reference
+      # (NDIGO_UI_REPO).
       - name: Checkout design system (UI registry, tokens, API)
         uses: actions/checkout@v4
         with:
           repository: ndigo/ndigo-ui
           path: ndigo-ui
-          token: ${{ secrets.NDIGO_REPO_TOKEN }}
 
       # The standalone repositories are public, so the default token can read
       # them. The sync scripts take their paths from the env block above.

@@ -114,11 +114,11 @@ missing from the groups, or a group entry has no page.
 - The Cloudflare Pages project is **`ndigo-site`**, Direct Upload. Do not
   enable Cloudflare's Git integration: its build only clones `ndigo-site`, so
   `sync-content` and `sync-external` fail on the missing sibling checkouts.
-- The standalone repos are public and need no token; `NDIGO_REPO_TOKEN` is for
-  the framework repo and `ndigo-ui`. Paths are passed through `NDIGO_REPO`,
-  `NDIGO_UI_REPO`, `CREATE_NDIGO_APP_REPO`, and `NDIGO_SKILLS_REPO`.
-- Required repo secrets: `NDIGO_REPO_TOKEN`, `CLOUDFLARE_API_TOKEN`,
-  `CLOUDFLARE_ACCOUNT_ID`.
+- Every source checkout (`ndigo`, `ndigo-ui`, `create-ndigo-app`,
+  `ndigo-skills`) is public and needs no token. Paths are passed through
+  `NDIGO_REPO`, `NDIGO_UI_REPO`, `CREATE_NDIGO_APP_REPO`, and
+  `NDIGO_SKILLS_REPO`.
+- Required repo secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`.
 - `wrangler.toml` is Pages-only (`pages_build_output_dir`). Switching to a
   Worker requires migrating `deploy.yml` too.
 - Merge framework content before a site change that depends on new anchors or
