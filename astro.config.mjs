@@ -6,6 +6,8 @@ import starlightLinksValidator from 'starlight-links-validator';
 import { CONCEPT_PAGES } from './scripts/concept-pages.mjs';
 import { GUIDE_GROUPS, CONTRIBUTING_DOCS } from './scripts/guide-groups.mjs';
 import { UI_SIDEBAR } from './src/data/ui-sidebar.mjs';
+import { SKILLS_SIDEBAR } from './src/data/skills-sidebar.mjs';
+import { CAPABILITIES_SIDEBAR } from './src/data/capabilities-sidebar.mjs';
 import ndigoDark from './src/themes/ndigo-dark.json';
 import ndigoLight from './src/themes/ndigo-light.json';
 
@@ -22,6 +24,7 @@ export default defineConfig({
         '/concepts/style-guide/': '/reference/contributing/style-guide/',
         '/guides/package-documentation/': '/reference/contributing/package-documentation/',
         '/guides/application-conventions/': '/reference/contributing/application-conventions/',
+        '/reference/skills/': '/skills/',
     },
     integrations: [
         mermaid({ autoTheme: true }),
@@ -134,6 +137,16 @@ export default defineConfig({
                     ],
                 },
                 {
+                    label: 'Skills',
+                    collapsed: true,
+                    items: SKILLS_SIDEBAR,
+                },
+                {
+                    label: 'Capabilities',
+                    collapsed: true,
+                    items: CAPABILITIES_SIDEBAR,
+                },
+                {
                     label: 'UI',
                     collapsed: true,
                     items: UI_SIDEBAR,
@@ -144,7 +157,6 @@ export default defineConfig({
                         { label: 'API', link: '/reference/api/' },
                         { label: 'Packages', link: '/reference/packages/' },
                         { label: 'Scaffolding', link: '/reference/scaffolding/' },
-                        { label: 'Agent Skills', link: '/reference/skills/' },
                         { label: 'Changelog', link: '/reference/changelog/' },
                         {
                             label: 'Contributing',

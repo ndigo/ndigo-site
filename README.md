@@ -37,9 +37,14 @@ as part of `npm run build`) copies and normalizes that content into
 `src/content/docs/` (gitignored).
 
 Two extracted repositories are synced the same way: `../create-ndigo-app`
-supplies `/reference/scaffolding/`, and `../ndigo-skills` supplies
-`/reference/skills/`. Those pages are generated from their READMEs and skill
-frontmatter; `npm run sync:external` refreshes just those pages.
+supplies `/reference/scaffolding/`, and `../ndigo-skills` supplies the
+`/skills/` section (an overview plus one page per `SKILL.md`). Those pages are
+generated from their README and skill frontmatter; `npm run sync:external`
+refreshes just those pages.
+
+The `/capabilities/` section is generated from the CLI's capability manifests
+(`packages/ndigo-cli/assets/capabilities/*/capability.json`) with
+`npm run sync:capabilities`.
 
 Concepts is a flat section: `ARCHITECTURE.md` becomes Architecture Overview,
 `STYLE_GUIDE.md` becomes Style Guide, and each `docs/architecture/*.md` page
