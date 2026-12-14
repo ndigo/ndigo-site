@@ -15,6 +15,7 @@ jobs:
       deployments: write
     env:
       NDIGO_REPO: ${{ github.workspace }}/ndigo
+      NDIGO_UI_REPO: ${{ github.workspace }}/ndigo-ui
       CREATE_NDIGO_APP_REPO: ${{ github.workspace }}/create-ndigo-app
       NDIGO_SKILLS_REPO: ${{ github.workspace }}/ndigo-skills
     steps:
@@ -28,6 +29,15 @@ jobs:
         with:
           repository: ndigo/ndigo
           path: ndigo
+          token: ${{ secrets.NDIGO_REPO_TOKEN }}
+
+      # The design system is its own private repository; the sync scripts read
+      # the UI registry, tokens, and API reference from it (NDIGO_UI_REPO).
+      - name: Checkout design system (UI registry, tokens, API)
+        uses: actions/checkout@v4
+        with:
+          repository: ndigo/ndigo-ui
+          path: ndigo-ui
           token: ${{ secrets.NDIGO_REPO_TOKEN }}
 
       # The standalone repositories are public, so the default token can read
@@ -64,8 +74,19 @@ jobs:
       - name: Build framework
         run: cd ndigo && pnpm build
 
-      - name: Generate API docs
+      - name: Generate framework API docs
         run: cd ndigo && pnpm doc:api
+
+      # The design system links the framework packages from the sibling
+      # checkout, so it installs after the framework is built.
+      - name: Install design-system dependencies
+        run: cd ndigo-ui && pnpm install --frozen-lockfile
+
+      - name: Build design system
+        run: cd ndigo-ui && pnpm build
+
+      - name: Generate design-system API docs
+        run: cd ndigo-ui && pnpm doc:api
 
       - name: Build site
         run: npm run build

@@ -109,14 +109,14 @@ missing from the groups, or a group entry has no page.
 ## Deployment
 
 - GitHub Actions (`.github/workflows/deploy.yml`) checks out `ndigo-site`,
-  `ndigo`, `create-ndigo-app`, and `ndigo-skills`, builds, runs
+  `ndigo`, `ndigo-ui`, `create-ndigo-app`, and `ndigo-skills`, builds, runs
   `check:concepts`, and uploads `dist` with `wrangler pages deploy`.
 - The Cloudflare Pages project is **`ndigo-site`**, Direct Upload. Do not
   enable Cloudflare's Git integration: its build only clones `ndigo-site`, so
   `sync-content` and `sync-external` fail on the missing sibling checkouts.
 - The standalone repos are public and need no token; `NDIGO_REPO_TOKEN` is for
-  the framework repo. Paths are passed through `NDIGO_REPO`,
-  `CREATE_NDIGO_APP_REPO`, and `NDIGO_SKILLS_REPO`.
+  the framework repo and `ndigo-ui`. Paths are passed through `NDIGO_REPO`,
+  `NDIGO_UI_REPO`, `CREATE_NDIGO_APP_REPO`, and `NDIGO_SKILLS_REPO`.
 - Required repo secrets: `NDIGO_REPO_TOKEN`, `CLOUDFLARE_API_TOKEN`,
   `CLOUDFLARE_ACCOUNT_ID`.
 - `wrangler.toml` is Pages-only (`pages_build_output_dir`). Switching to a
