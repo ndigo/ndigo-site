@@ -48,6 +48,7 @@ export default defineConfig({
             },
             social: [
                 { icon: 'github', label: 'GitHub', href: 'https://github.com/ndigo/ndigo' },
+                { icon: 'blueSky', label: 'Bluesky', href: 'https://bsky.app/profile/ndigo.dev' },
             ],
             customCss: [
                 './src/styles/tokens.css',
